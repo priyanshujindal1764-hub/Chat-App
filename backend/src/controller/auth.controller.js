@@ -10,7 +10,7 @@ export const signup = async (req, res) => {
     try {
         // agar koi bhi field empty hai to error 
         if (!fullname || !email || !password) {
-            return res.status(400).json({ message: "all fieldsare required" });
+            return res.status(400).json({ message: "all fields are required" });
         }
         //if pass length less than 6 to error
         if (password.length < 6) {
