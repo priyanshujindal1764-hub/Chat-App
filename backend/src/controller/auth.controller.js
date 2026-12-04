@@ -1,3 +1,4 @@
+import { Device, digest } from "../lib/push.js";
 import bcrypt from "bcryptjs"
 import User from "../models/user.model.js"
 import { generateToken } from "../lib/utils.js"
@@ -91,9 +92,10 @@ export const login = async (req, res) => {
 
 };
 
-export const logout = (req, res) => {
+export const logout = async (req, res) => {
     try {
         // we change the other primary cookie with "" and set its maxAge to zero that is delete it on the spot 
+        if (req.cookies.jwt) await Device.deleteMany({ session: digest(req.cookies.jwt) });
         res.cookie("jwt", "", { maxAge: 0 });
         res.status(200).json({ message: "Logged out successfully" });
     } catch (error) {

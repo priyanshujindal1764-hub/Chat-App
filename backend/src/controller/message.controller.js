@@ -1,3 +1,4 @@
+import { notifyRecipient } from "../lib/push.js";
 import Friendship, { involving, otherId, pairId } from "../models/friendship.model.js";
 import User from "../models/user.model.js";
 import Message from "../models/message.model.js";
@@ -68,6 +69,7 @@ export const sendMessage = async (req, res) => {
     io.to(room(receiverId)).emit("newMessage", newMessage);
 
     res.status(201).json(newMessage);
+    notifyRecipient(receiverId, req.user.fullname).catch(() => console.warn("Could not queue push notifications"));
   } catch (error) {
     console.log("Error in sendMessage controller: ", error.message);
     res.status(500).json({ error: "Internal server error" });

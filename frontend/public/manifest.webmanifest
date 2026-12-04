@@ -1,0 +1,7 @@
+{
+  "name": "Chatty",
+  "short_name": "Chatty",
+  "start_url": "/",
+  "display": "standalone",
+  "icons": [{ "src": "/avatar.png", "sizes": "266x261", "type": "image/png" }]
+}
