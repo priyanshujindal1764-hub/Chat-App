@@ -10,6 +10,7 @@ const SignUpPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     fullname: "",
+    username: "",
     email: "",
     password: "",
   });
@@ -54,6 +55,10 @@ const SignUpPage = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            <label className="form-control">
+              <span className="label label-text font-medium">Username</span>
+              <input required pattern="[A-Za-z0-9_]{3,24}" title="3–24 letters, numbers or underscores" className="input input-bordered" value={formData.username} onChange={e => setFormData({ ...formData, username: e.target.value })} />
+            </label>
             <div className="form-control">
               <label className="label">
                 <span className="label-text font-medium">Full Name</span>

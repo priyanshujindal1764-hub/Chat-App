@@ -12,6 +12,10 @@ export const signup = async (req, res) => {
         if (!fullname || !email || !password) {
             return res.status(400).json({ message: "all fields are required" });
         }
+        const username = req.body.username?.trim().toLowerCase();
+        if (username && !/^[a-z0-9_]{3,24}$/.test(username)) {
+            return res.status(400).json({ message: "Use 3–24 letters, numbers or underscores for your username." });
+        }
         //if pass length less than 6 to error
         if (password.length < 6) {
             return res.status(400).json({ message: "password length should be at least 6" })
@@ -31,10 +35,12 @@ export const signup = async (req, res) => {
         })
         // if new user generated successfully we print successs status
         if (newuser) {
-            generateToken(newuser._id, res);
+            newuser.username = username || "user-" + newuser._id;
             await newuser.save();
+            generateToken(newuser._id, res);
             res.status(201).json({
                 _id: newuser._id,
+                username: newuser.username,
                 fullname: newuser.fullname,
                 email: newuser.email,
                 profilePic: newuser.profilePic,
@@ -46,6 +52,7 @@ export const signup = async (req, res) => {
 
     } catch (error) {
 
+        if (error.code === 11000) return res.status(409).json({ message: "Username or email already in use." });
         console.log("Error in signup controller", error.message);
         res.status(500).json({ message: "Internal Server Error" });
 
@@ -72,6 +79,7 @@ export const login = async (req, res) => {
 
         res.status(200).json({
             _id: user._id,
+            username: user.username,
             fullname: user.fullname,
             email: user.email,
             profilePic: user.profilePic,

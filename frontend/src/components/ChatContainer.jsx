@@ -33,12 +33,16 @@ const ChatContainer = () => {
     }
   }, [messages]);
 
+  const composer = selectedUser.readOnly
+    ? <p className="p-3 text-sm text-center">Add @{selectedUser.username} as a friend to send new messages.</p>
+    : <MessageInput />;
+
   if (isMessagesLoading) {
     return (
       <div className="flex-1 flex flex-col overflow-auto">
         <ChatHeader />
         <MessageSkeleton />
-        <MessageInput />
+        {composer}
       </div>
     );
   }
@@ -85,7 +89,7 @@ const ChatContainer = () => {
         ))}
       </div>
 
-      <MessageInput />
+      {composer}
     </div>
   );
 };
