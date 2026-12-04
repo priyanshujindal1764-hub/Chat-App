@@ -17,7 +17,12 @@ const HomePage = () => {
           <div className="flex h-full rounded-lg overflow-hidden">
             <Sidebar />
 
-            {!selectedUser ? <div className="hidden md:flex flex-1"><NoChatSelected /></div> : <ChatContainer />}
+            <div
+              key={selectedUser?._id ?? "welcome"}
+              className={`view-enter min-w-0 flex-1 ${selectedUser ? "flex" : "hidden md:flex"}`}
+            >
+              {selectedUser ? <ChatContainer /> : <NoChatSelected />}
+            </div>
           </div>
         </div>
       </div>

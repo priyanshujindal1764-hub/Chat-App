@@ -89,36 +89,38 @@ export default function Sidebar() {
         ))}
       </nav>
       {error && <button className="btn btn-sm" onClick={() => setRevision(v => v + 1)}>{error} Retry</button>}
-      {tab === "Requests" ? <>
-        <form className="flex gap-1" onSubmit={e => { e.preventDefault(); act("", { username }); }}>
-          <input ref={input} aria-label="Exact username" placeholder="Exact username" className="input input-bordered input-sm min-w-0 flex-1" required value={username} onChange={e => setUsername(e.target.value)} />
-          <button disabled={busy || !username.trim()} className="btn btn-sm btn-primary">Send</button>
-        </form>
-        <p className="text-sm break-all">Your username <strong>{authUser.username}</strong></p>
-        {["received", "sent"].map(group => (
-          <section key={group}>
-            <h3 className="font-medium capitalize">{group}</h3>
-            {!lists[group].length && <p className="text-sm opacity-70">No {group} requests.</p>}
-            {lists[group].map(peer => (
-              <div key={peer._id} className="py-2 border-b border-base-300">
-                <p className="break-words">{peer.fullname} · @{peer.username}</p>
-                {(group === "received" ? ["accept", "decline"] : ["cancel"]).map(action =>
-                  <button key={action} disabled={busy} onClick={() => act(`/${peer._id}/${action}`)} className="btn btn-xs mr-1 capitalize">{action}</button>
-                )}
-              </div>
-            ))}
-          </section>
-        ))}
-      </> : <>
-        {tab === "Friends" && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="checkbox checkbox-sm" checked={onlineOnly} onChange={e => setOnlineOnly(e.target.checked)} />Show online only</label>}
-        {contacts.map(peer => (
-          <button key={peer._id} className="flex items-center gap-3 text-left hover:bg-base-200 rounded-lg p-2" onClick={() => setSelectedUser({ ...peer, readOnly: !lists.friends.some(f => f._id === peer._id) })}>
-            <img src={peer.profilePic || "/avatar.png"} alt="" className="size-10 rounded-full object-cover" />
-            <span className="min-w-0"><strong className="block truncate">{peer.fullname}</strong><small>@{peer.username}{onlineUsers.includes(peer._id) && " · Online"}</small></span>
-          </button>
-        ))}
-        {!contacts.length && !error && <p className="text-sm opacity-70">{loading ? "Loading…" : tab === "History" ? "No previous conversations." : onlineOnly ? "No friends online." : "Add a friend to start chatting."}</p>}
-      </>}
+      <div key={tab} className="view-enter flex flex-col gap-3">
+        {tab === "Requests" ? <>
+          <form className="flex gap-1" onSubmit={e => { e.preventDefault(); act("", { username }); }}>
+            <input ref={input} aria-label="Exact username" placeholder="Exact username" className="input input-bordered input-sm min-w-0 flex-1" required value={username} onChange={e => setUsername(e.target.value)} />
+            <button disabled={busy || !username.trim()} className="btn btn-sm btn-primary">Send</button>
+          </form>
+          <p className="text-sm break-all">Your username <strong>{authUser.username}</strong></p>
+          {["received", "sent"].map(group => (
+            <section key={group}>
+              <h3 className="font-medium capitalize">{group}</h3>
+              {!lists[group].length && <p className="text-sm opacity-70">No {group} requests.</p>}
+              {lists[group].map(peer => (
+                <div key={peer._id} className="py-2 border-b border-base-300">
+                  <p className="break-words">{peer.fullname} · @{peer.username}</p>
+                  {(group === "received" ? ["accept", "decline"] : ["cancel"]).map(action =>
+                    <button key={action} disabled={busy} onClick={() => act(`/${peer._id}/${action}`)} className="btn btn-xs mr-1 capitalize">{action}</button>
+                  )}
+                </div>
+              ))}
+            </section>
+          ))}
+        </> : <>
+          {tab === "Friends" && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="checkbox checkbox-sm" checked={onlineOnly} onChange={e => setOnlineOnly(e.target.checked)} />Show online only</label>}
+          {contacts.map(peer => (
+            <button key={peer._id} className="flex items-center gap-3 text-left hover:bg-base-200 rounded-lg p-2" onClick={() => setSelectedUser({ ...peer, readOnly: !lists.friends.some(f => f._id === peer._id) })}>
+              <img src={peer.profilePic || "/avatar.png"} alt="" className="size-10 rounded-full object-cover" />
+              <span className="min-w-0"><strong className="block truncate">{peer.fullname}</strong><small>@{peer.username}{onlineUsers.includes(peer._id) && " · Online"}</small></span>
+            </button>
+          ))}
+          {!contacts.length && !error && <p className="text-sm opacity-70">{loading ? "Loading…" : tab === "History" ? "No previous conversations." : onlineOnly ? "No friends online." : "Add a friend to start chatting."}</p>}
+        </>}
+      </div>
     </aside>
   );
 }
