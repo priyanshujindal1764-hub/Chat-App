@@ -12,6 +12,7 @@ const messageSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    box: { type: new mongoose.Schema({ version: Number, nonce: String, ciphertext: String }, { _id: false }) },
     text: {
       type: String,
     },

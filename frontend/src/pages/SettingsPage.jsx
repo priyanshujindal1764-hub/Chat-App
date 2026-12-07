@@ -1,3 +1,4 @@
+import EncryptionSettings from "../components/EncryptionSettings";
 import DeviceNotifications from "../components/DeviceNotifications";
 import { useAuthStore } from "../store/useAuthStore";
 import { THEMES } from "../constants";
@@ -16,6 +17,7 @@ const SettingsPage = () => {
   return (
     <div className="h-screen container mx-auto px-4 pt-20 max-w-5xl">
       <div className="space-y-6">
+        {authUser && <EncryptionSettings key={authUser._id} userId={authUser._id} />}
         {authUser && <DeviceNotifications key={authUser._id} />}
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">Theme</h2>
