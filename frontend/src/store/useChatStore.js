@@ -1,3 +1,4 @@
+import { sealMessage } from "../lib/messageBox";
 import { create } from "zustand";
 import toast from "react-hot-toast";
 import { axiosInstance } from "../lib/axios";
@@ -19,13 +20,18 @@ export const useChatStore = create((set, get) => ({
       if (get().selectedUser?._id === userId) set({ isMessagesLoading: false });
     }
   },
-  sendMessage: async (messageData) => {
+  sendMessage: async (messageData, context) => {
     const { selectedUser } = get();
     try {
-      const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, messageData);
+      if (context?.peer !== selectedUser?._id || context?.me !== useAuthStore.getState().authUser?._id) {
+        throw new Error("Reopen the conversation to send securely.");
+      }
+      const box = sealMessage(context, messageData);
+      const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, { box });
       if (get().selectedUser?._id === selectedUser._id) set({ messages: [...get().messages, res.data] });
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || error.message);
+      throw error;
     }
   },
 

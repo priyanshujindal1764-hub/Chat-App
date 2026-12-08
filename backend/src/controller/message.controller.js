@@ -3,7 +3,6 @@ import Friendship, { involving, otherId, pairId } from "../models/friendship.mod
 import User from "../models/user.model.js";
 import Message from "../models/message.model.js";
 
-import cloudinary from "../lib/cloudinary.js";
 import { room, io } from "../lib/socket.js";
 
 // to show usersin the sidebar 
@@ -43,7 +42,7 @@ export const getMessages = async (req, res) => {
 // to sendmessage to a specific user 
 export const sendMessage = async (req, res) => {
   try {
-    const { text, image } = req.body;
+    const { box } = req.body;
     const { id: receiverId } = req.params;
     const senderId = req.user._id;
 
@@ -51,18 +50,17 @@ export const sendMessage = async (req, res) => {
       return res.status(403).json({ message: "Become friends before sending messages." });
     }
 
-    let imageUrl;
-    if (image) {
-      // Upload base64 image to cloudinary
-      const uploadResponse = await cloudinary.uploader.upload(image);
-      imageUrl = uploadResponse.secure_url;
+    if (Object.keys(req.body).length !== 1 || !box || box.version !== 1 ||
+        typeof box.nonce !== "string" || !/^[0-9a-f]{48}$/.test(box.nonce) ||
+        typeof box.ciphertext !== "string" || box.ciphertext.length < 24 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(box.ciphertext) || box.ciphertext.length % 4 !== 0) {
+      return res.status(400).json({ message: "Encrypted messages are required. Refresh Chatty and try again." });
     }
-
+    if (!req.user.boxKey || !await User.exists({ _id: receiverId, boxKey: { $type: "string" } })) {
+      return res.status(409).json({ message: "Both accounts must set up message encryption." });
+    }
     const newMessage = new Message({
-      senderId,
-      receiverId,
-      text,
-      image: imageUrl,
+      senderId, receiverId, box: { version: 1, nonce: box.nonce, ciphertext: box.ciphertext },
     });
 
     await newMessage.save();

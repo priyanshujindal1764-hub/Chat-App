@@ -1,3 +1,4 @@
+import { identity } from "./lib/chatKeys";
 import Navbar from "./components/Navbar";
 
 import HomePage from "./pages/HomePage";
@@ -25,7 +26,12 @@ const App = () => {
     checkAuth();
   }, [checkAuth]);
 
-  console.log({ authUser });
+  const accountId = authUser?._id;
+  useEffect(() => {
+    if (accountId) identity(accountId).catch(() => {
+      // The chat and recovery screens display actionable setup errors.
+    });
+  }, [accountId]);
 
   if (isCheckingAuth && !authUser)
     return (

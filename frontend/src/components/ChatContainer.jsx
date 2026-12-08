@@ -1,11 +1,30 @@
+import { conversation } from "../lib/chatKeys";
+import { openMessage } from "../lib/messageBox";
 import { useChatStore } from "../store/useChatStore";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
 
 import ChatHeader from "./ChatHeader";
 import MessageInput from "./MessageInput";
 import MessageSkeleton from "./skeletons/MessageSkeleton";
 import { useAuthStore } from "../store/useAuthStore";
 import { formatMessageTime } from "../lib/utils";
+
+function MessageBody({ message, context }) {
+  const content = useMemo(() => {
+    if (!message.box) return message;
+    if (!context) return { text: "Encrypted message · key required" };
+    try {
+      return openMessage(context, message);
+    } catch {
+      return { text: "Unable to verify this encrypted message." };
+    }
+  }, [message, context]);
+  return <div className="chat-bubble flex flex-col">
+    {!message.box && <small>Earlier message · unencrypted</small>}
+    {content.image && <img src={content.image} alt="Attachment" className="sm:max-w-[200px] rounded-md mb-2" />}
+    {content.text && <p>{content.text}</p>}
+  </div>;
+}
 
 const ChatContainer = () => {
   const {
@@ -17,6 +36,21 @@ const ChatContainer = () => {
     unsubscribeFromMessages,
   } = useChatStore();
   const { authUser } = useAuthStore();
+  const [context, setContext] = useState(null);
+  const [keyError, setKeyError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (selectedUser.readOnly) return;
+    let current = true;
+    setContext(null);
+    setKeyError("");
+    conversation(authUser._id, selectedUser._id).then(keys => {
+      if (current) setContext(keys);
+    }).catch(error => {
+      if (current) setKeyError(error.response?.data?.message || error.message);
+    });
+    return () => { current = false; };
+  }, [authUser._id, selectedUser._id, selectedUser.readOnly, attempt]);
   const messageEndRef = useRef(null);
 
   useEffect(() => {
@@ -35,7 +69,17 @@ const ChatContainer = () => {
 
   const composer = selectedUser.readOnly
     ? <p className="p-3 text-sm text-center">Add @{selectedUser.username} as a friend to send new messages.</p>
-    : <MessageInput />;
+    : context ? <div>
+      <details className="px-4 text-xs">
+        <summary>Verify encryption</summary>
+        <p>Compare this code with your friend in person or on a call. Both devices should show the same code.</p>
+        <code className="break-words">{context.fingerprint}</code>
+      </details>
+      <MessageInput context={context} />
+    </div> : <div className="p-3 text-sm" role="status">
+      {keyError || "Preparing encrypted chat…"}
+      {keyError && <button className="btn btn-xs ml-2" onClick={() => setAttempt(v => v + 1)}>Retry</button>}
+    </div>;
 
   if (isMessagesLoading) {
     return (
@@ -75,16 +119,7 @@ const ChatContainer = () => {
                 {formatMessageTime(message.createdAt)}
               </time>
             </div>
-            <div className="chat-bubble flex flex-col">
-              {message.image && (
-                <img
-                  src={message.image}
-                  alt="Attachment"
-                  className="sm:max-w-[200px] rounded-md mb-2"
-                />
-              )}
-              {message.text && <p>{message.text}</p>}
-            </div>
+            <MessageBody message={message} context={context} />
           </div>
         ))}
       </div>
